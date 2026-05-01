@@ -13,7 +13,7 @@ import {
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-const api = axios.create({ baseURL: "http://localhost:5000" });
+const api_base_url="https://projmanagemnt-tool-app.onrender.com"
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem("token");
