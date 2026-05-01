@@ -36,9 +36,7 @@ export default function App() {
   const [dueDate, setDueDate] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
 
-  const [breakdownTaskId, setBreakdownTaskId] = useState(null);
-
-  // ✅ COMMENTS
+  //  COMMENTS
   const [comments, setComments] = useState({});
   const [commentInput, setCommentInput] = useState({});
 
