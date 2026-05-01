@@ -11,7 +11,7 @@ app.use(cors());
 app.use(express.json());
 
 /* ================= DB ================= */
-mongoose.connect("mongodb://127.0.0.1:27017/taskflow")
+mongoose.connect(process.env.MONGO_URL)
   .then(() => console.log("✅ MongoDB Connected"))
   .catch(err => {
     console.error("❌ DB Error:", err.message);
