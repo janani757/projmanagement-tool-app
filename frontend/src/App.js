@@ -13,7 +13,9 @@ import {
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-const api_base_url="https://projmanagemnt-tool-app.onrender.com"
+
+const api = axios.create({baseurl:"https://projmanagemnt-tool-app.onrender.com"
+});
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem("token");
@@ -81,7 +83,7 @@ export default function App() {
 
   /* LOGIN */
   const login = async () => {
-    const res = await api.post("/login", { username, password });
+    const res = await api.post("/login")
     localStorage.setItem("token", res.data.token);
     setStep("app");
     speak("Login successful");
