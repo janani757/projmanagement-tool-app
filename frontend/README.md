@@ -29,7 +29,7 @@ cd backend
  node server.js  
 
 ## 📸 App Screenshot
-https://1drv.ms/w/c/6eeefd6e98cc36c0/IQDSgMW9PKWmQ5u55RCeLTEeAQFcQPUnnsnmQEyR0gdyR0s
+https://drive.google.com/file/d/1Rg4YQBExZeLWN57sMZp7lv033CXQzyk_/view?usp=drive_link
 
 
 ## 🎥 Demo Video
