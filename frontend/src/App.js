@@ -13,7 +13,7 @@ import {
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-/* ================= FIXED (baseURL only) ================= */
+/* ✅ FIX: correct baseURL key */
 const api = axios.create({
   baseURL: "https://projmanagemnt-tool-app.onrender.com"
 });
@@ -41,11 +41,6 @@ export default function App() {
 
   const [comments, setComments] = useState({});
   const [commentInput, setCommentInput] = useState({});
-
-  const speak = (text) => {
-    const msg = new SpeechSynthesisUtterance(text);
-    window.speechSynthesis.speak(msg);
-  };
 
   const [quizIndex, setQuizIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -79,13 +74,13 @@ export default function App() {
     { q: "UX means?", a: "User Experience", o: ["User Execute","User Experience","None"] }
   ];
 
-  /* ================= FIXED LOGIN ================= */
-  const login = async () => {
-    const res = await api.post("/login", {
-      username,
-      password
-    });
+  const speak = (text) => {
+    const msg = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(msg);
+  };
 
+  const login = async () => {
+    const res = await api.post("/login", { username, password });
     localStorage.setItem("token", res.data.token);
     setStep("app");
     speak("Login successful");
@@ -141,23 +136,25 @@ export default function App() {
 
   const addComment = (taskId) => {
     if (!commentInput[taskId]) return;
+
     setComments({
       ...comments,
       [taskId]: [...(comments[taskId] || []), commentInput[taskId]]
     });
+
     setCommentInput({ ...commentInput, [taskId]: "" });
   };
 
   return (
     <AnimatePresence>
 
-      {/* HOME (UNCHANGED) */}
+      {/* HOME */}
       {step === "home" && (
         <motion.div style={styles.home}>
           <h1 style={styles.title}>🚀 TaskFlow Pro</h1>
           <p>Manage Projects Smarter • Faster • Better</p>
-          <motion.button whileHover={{ scale: 1.1 }} style={styles.btn} onClick={() => setStep("login")}>
-            Get Started →
+          <motion.button onClick={() => setStep("login")} style={styles.btn}>
+            Get Started
           </motion.button>
         </motion.div>
       )}
@@ -166,9 +163,8 @@ export default function App() {
       {step === "login" && (
         <motion.div style={styles.loginBg}>
           <div style={styles.loginCard}>
-            <h2>Login</h2>
             <input placeholder="Username" onChange={e => setUsername(e.target.value)} />
-            <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+            <input type="password" onChange={e => setPassword(e.target.value)} />
             <button onClick={login}>Login</button>
           </div>
         </motion.div>
@@ -204,10 +200,24 @@ export default function App() {
 
             {active === "tasks" && (
               <>
-                <input placeholder="Task" onChange={e=>setTitle(e.target.value)} />
+                <input onChange={e=>setTitle(e.target.value)} placeholder="Task" />
                 <input type="date" onChange={e=>setDueDate(e.target.value)} />
-                <input placeholder="Assign To" onChange={e=>setAssignedTo(e.target.value)} />
+                <input onChange={e=>setAssignedTo(e.target.value)} placeholder="Assign To" />
                 <button onClick={addTask}>Add Task</button>
+
+                {tasks.map(t=>(
+                  <motion.div key={t._id} style={styles.card}>
+                    <h3>{t.title}</h3>
+                    <p>{t.assignedBy}</p>
+                    <p>{t.assignedTo}</p>
+                    <p>{t.dueDate}</p>
+
+                    <button onClick={()=>updateTask(t._id,"In Progress")}>⏳</button>
+                    <button onClick={()=>updateTask(t._id,"Done")}>✅</button>
+                    <button onClick={()=>deleteTask(t._id)}>🗑</button>
+                    <button onClick={()=>editTask(t._id)}>✏</button>
+                  </motion.div>
+                ))}
               </>
             )}
 
@@ -219,13 +229,14 @@ export default function App() {
   );
 }
 
-/* ================= STYLES (UNCHANGED) ================= */
+/* STYLES */
 const styles = {
   home:{height:"100vh",textAlign:"center",background:"linear-gradient(135deg,#ff4d4d,#ffa500,#4caf50,#4da6ff)",color:"#fff"},
   title:{fontSize:50},
   btn:{padding:10,background:"#000",color:"#fff"},
-  loginBg:{height:"100vh",display:"flex",justifyContent:"center",alignItems:"center",background:"linear-gradient(135deg,#6a11cb,#2575fc,#00c6ff)"},
+  loginBg:{height:"100vh",display:"flex",justifyContent:"center",alignItems:"center"},
   loginCard:{background:"#fff",padding:20},
   sidebar:{width:200,background:"#111",color:"#fff",padding:20},
-  main:{flex:1,padding:20}
+  main:{flex:1,padding:20},
+  card:{padding:10,margin:10,background:"#eee"}
 };
