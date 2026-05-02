@@ -1,4 +1,6 @@
-require('dotenv').config();/* ================= IMPORTS ================= */
+require('dotenv').config();
+
+/* ================= IMPORTS ================= */
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -7,7 +9,12 @@ const jwt = require("jsonwebtoken");
 
 /* ================= APP ================= */
 const app = express();
-app.use(cors());
+
+/* ✅ FIXED FOR DEPLOYMENT */
+app.use(cors({
+  origin: "*"
+}));
+
 app.use(express.json());
 
 /* ================= DB ================= */
@@ -34,7 +41,9 @@ const Task = mongoose.model("Task", new mongoose.Schema({
 }));
 
 /* ================= AUTH ================= */
-const SECRET = "taskflow_secret_key";
+
+/* ✅ FIX: env safe secret */
+const SECRET = process.env.JWT_SECRET || "taskflow_secret_key";
 
 /* ================= REGISTER ================= */
 app.post("/register", async (req, res) => {
@@ -95,7 +104,6 @@ app.post("/login", async (req, res) => {
 
 /* ================= TASKS ================= */
 
-// CREATE
 app.post("/tasks", async (req, res) => {
   try {
     const task = await Task.create(req.body);
@@ -105,13 +113,11 @@ app.post("/tasks", async (req, res) => {
   }
 });
 
-// GET ALL
 app.get("/tasks", async (req, res) => {
   const tasks = await Task.find();
   res.json(tasks);
 });
 
-// UPDATE (EDIT)
 app.put("/tasks/:id", async (req, res) => {
   const task = await Task.findByIdAndUpdate(
     req.params.id,
@@ -121,7 +127,6 @@ app.put("/tasks/:id", async (req, res) => {
   res.json(task);
 });
 
-// DELETE
 app.delete("/tasks/:id", async (req, res) => {
   await Task.findByIdAndDelete(req.params.id);
   res.json({ message: "Deleted" });
@@ -224,6 +229,8 @@ app.get("/tasks/:id/breakdown", async (req, res) => {
 });
 
 /* ================= SERVER ================= */
-app.listen(5000, () => {
-  console.log("🚀 Server running on http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log("🚀 Server running on port " + PORT);
 });
